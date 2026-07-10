@@ -17,7 +17,7 @@ PROMPTS = {
     "short": "dis ok",
     "long": "pourquoi le ciel est bleu en 5 phrases",
 }
-ANTHROPIC_MODELS = {"claude-opus-4-7", "claude-sonnet-4-6"}
+ANTHROPIC_MODELS = {"claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"}
 
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_JSON_PATH = BASE_DIR / "models.json"
