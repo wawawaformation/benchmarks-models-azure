@@ -18,7 +18,7 @@ uv run python benchmark.py
 
 Chaque exécution effectue, pour chaque modèle des 2 régions listées dans `models.json` : 5 appels avec un prompt court ("dis ok") et 5 appels avec un prompt long ("pourquoi le ciel est bleu en 5 phrases"). Les résultats sont ajoutés à `logs/benchmark.log`.
 
-## Installation en cron (toutes les 15 minutes)
+## Installation en cron (toutes les 30 minutes)
 
 ```bash
 crontab -e
@@ -27,7 +27,7 @@ crontab -e
 Ajouter la ligne (remplacer `/path/to/benchmark-azure` par le chemin réel) :
 
 ```cron
-*/15 * * * * cd /path/to/benchmark-azure && uv run python benchmark.py >> logs/cron.log 2>&1
+*/30 * * * * cd /path/to/benchmark-azure && uv run python benchmark.py >> logs/cron.log 2>&1
 ```
 
 ## Format des logs

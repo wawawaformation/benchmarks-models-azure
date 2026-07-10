@@ -12,14 +12,14 @@ Objectif : collecter des logs de latence/disponibilité en continu pendant 4 jou
 
 ## Architecture
 
-Un script Python unique (`benchmark.py`), exécuté par **cron toutes les 15 minutes** pendant 4 jours. Chaque exécution est indépendante (one-shot) :
+Un script Python unique (`benchmark.py`), exécuté par **cron toutes les 30 minutes** pendant 4 jours. Chaque exécution est indépendante (one-shot) :
 
 1. Charge `models.json` (endpoints + liste de modèles par région, sans secrets) et `.env` (clés API par région).
 2. Pour chaque région × chaque modèle : effectue **5 appels avec un prompt court** ("dis ok") et **5 appels avec un prompt long** ("pourquoi le ciel est bleu en 5 phrases").
 3. Chaque appel est une requête HTTP brute (`requests`, pas de SDK) vers l'endpoint de completion Azure, avec un **timeout de lecture de 30 secondes**.
 4. Chaque résultat (succès ou échec) est loggé en une ligne append dans `logs/benchmark.log`.
 
-Choix de fréquence (15 min) : compromis entre résolution temporelle et volume d'appels. Sur 4 jours, 8 modèles, 5 appels × 2 prompts : ~30 700 appels au total, contre ~92 000 à 5 min (risque de rate-limiting Azure et de charge artificielle faussant le diagnostic).
+Choix de fréquence (30 min) : compromis entre résolution temporelle et volume d'appels. Sur 4 jours, 8 modèles, 5 appels × 2 prompts : ~15 350 appels au total.
 
 Pas de SDK Azure (ni `azure-ai-inference`, ni `openai`) : appels HTTP bruts pour un test ciblé, contrôle total du timeout, cohérent avec le comportement déjà observé dans l'exemple de log fourni.
 
@@ -73,7 +73,7 @@ Une ligne par appel, format texte (aligné sur l'exemple fourni, étendu avec `r
 ### Cron (installation manuelle, documentée dans le README)
 
 ```
-*/15 * * * * cd /path/to/benchmark-azure && uv run python benchmark.py >> logs/cron.log 2>&1
+*/30 * * * * cd /path/to/benchmark-azure && uv run python benchmark.py >> logs/cron.log 2>&1
 ```
 
 L'utilisateur installe lui-même cette entrée sur son serveur ; ce projet ne modifie pas la crontab système.
