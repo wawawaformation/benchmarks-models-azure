@@ -29,16 +29,16 @@ Pas de retry automatique : chaque échec est une donnée de diagnostic en soi, p
 
 ### `models.json` (versionné, sans secrets)
 
-Structure actuelle conservée, clés API retirées, typo `andpoint` corrigée en `endpoint` :
+Clés API retirées. Chaque région stocke le **nom de ressource Azure nu** (`resource`), pas une URL complète : les modèles Claude et les modèles OpenAI-compatibles sont servis par deux hosts Azure différents sous la même ressource (voir ci-dessous), donc `benchmark.py` reconstruit le bon host selon le modèle appelé.
 
 ```json
 {
   "sweeden": {
-    "endpoint": "https://dlegrandext-4532-resource.services.ai.azure.com/api/projects/dlegrandext-4532",
+    "resource": "dlegrandext-4532-resource",
     "models": ["claude-opus-4-7", "DeepSeek-V4-Pro"]
   },
   "francecentral": {
-    "endpoint": "https://dlegrandext-6309-resource.services.ai.azure.com/api/projects/dlegrandext-6309",
+    "resource": "dlegrandext-6309-resource",
     "models": ["gpt-5.4-nano", "gpt-5.4-mini", "gpt-5.4", "DeepSeek-V3.2", "Phi-4-mini-instruct", "Kimi-K2.6"]
   }
 }
@@ -56,7 +56,9 @@ AZURE_KEY_FRANCECENTRAL=...
 Logique d'appel et de logging :
 
 - Charge la config (`models.json` + `.env`).
-- Construit l'URL de completion Azure pour chaque `(région, modèle)`.
+- Construit l'URL de completion pour chaque `(région, modèle)` selon **deux formats d'API distincts** :
+  - **Azure OpenAI chat completions** (défaut) : `https://{resource}.openai.azure.com/openai/deployments/{model}/chat/completions?api-version=2024-02-01`, header `api-key`, body `{"messages": [...]}`.
+  - **Anthropic Messages API** (pour les modèles listés dans la constante `ANTHROPIC_MODELS`, ex. `claude-opus-4-7`) : `https://{resource}.services.ai.azure.com/anthropic/v1/messages`, header `x-api-key` + `anthropic-version`, body `{"model": ..., "max_tokens": 256, "messages": [...]}`. Découvert après un `HTTP 404 api_not_supported` sur le format OpenAI classique — Claude sur Azure AI Foundry n'est pas exposé via cette API.
 - Boucle sur les 2 régions × tous les modèles × 2 prompts (court/long) × 5 répétitions.
 - Pour chaque appel : POST HTTP, mesure de la latence, écriture d'une ligne de log.
 - Chaque appel est indépendant (try/except individuel) — l'échec d'un appel n'interrompt pas les suivants.
