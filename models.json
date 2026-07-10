@@ -3,6 +3,7 @@
         "resource": "dlegrandext-4532-resource",
         "models": [
             "claude-opus-4-7",
+            "claude-sonnet-4-6",
             "DeepSeek-V4-Pro"
         ]
     },
