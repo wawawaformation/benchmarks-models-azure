@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 class RegionConfig(NamedTuple):
     name: str
-    endpoint: str
+    resource: str
     api_key: str
     models: list[str]
 
@@ -28,7 +28,7 @@ def load_config(models_path: Path) -> list[RegionConfig]:
         regions.append(
             RegionConfig(
                 name=region_name,
-                endpoint=region_data["endpoint"],
+                resource=region_data["resource"],
                 api_key=api_key,
                 models=region_data["models"],
             )

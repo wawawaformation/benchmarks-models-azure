@@ -10,11 +10,11 @@ from config import RegionConfig, load_config
 def models_json(tmp_path, monkeypatch):
     data = {
         "sweeden": {
-            "endpoint": "https://example-sweeden.openai.azure.com",
+            "resource": "example-sweeden-resource",
             "models": ["model-a", "model-b"],
         },
         "francecentral": {
-            "endpoint": "https://example-france.openai.azure.com",
+            "resource": "example-france-resource",
             "models": ["model-c"],
         },
     }
@@ -32,13 +32,13 @@ def test_load_config_parses_all_regions_and_models(models_json):
     by_name = {r.name: r for r in regions}
     assert by_name["sweeden"] == RegionConfig(
         name="sweeden",
-        endpoint="https://example-sweeden.openai.azure.com",
+        resource="example-sweeden-resource",
         api_key="key-sweeden",
         models=["model-a", "model-b"],
     )
     assert by_name["francecentral"] == RegionConfig(
         name="francecentral",
-        endpoint="https://example-france.openai.azure.com",
+        resource="example-france-resource",
         api_key="key-france",
         models=["model-c"],
     )

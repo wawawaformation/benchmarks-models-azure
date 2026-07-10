@@ -1,13 +1,13 @@
 {
     "sweeden": {
-        "endpoint": "https://dlegrandext-4532-resource.openai.azure.com",
+        "resource": "dlegrandext-4532-resource",
         "models": [
             "claude-opus-4-7",
             "DeepSeek-V4-Pro"
         ]
     },
     "francecentral": {
-        "endpoint": "https://dlegrandext-6309-resource.openai.azure.com",
+        "resource": "dlegrandext-6309-resource",
         "models": [
             "gpt-5.4-nano",
             "gpt-5.4-mini",
